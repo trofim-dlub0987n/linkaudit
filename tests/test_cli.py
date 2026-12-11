@@ -56,3 +56,11 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(out, '')
         self.assertIn('linkaudit:', err)
+
+    def test_absolute_broken_link_reports_both_flags(self) -> None:
+        os.symlink('/definitely/missing/linkaudit-target', self.root / 'dead-abs')
+        code, out, _ = self.run_cli(str(self.root), '--json')
+        self.assertEqual(code, 1)
+        payload = json.loads(out)
+        self.assertTrue(payload['findings'][0]['absolute'])
+        self.assertTrue(payload['findings'][0]['broken'])
